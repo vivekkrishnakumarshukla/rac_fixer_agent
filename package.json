@@ -1,0 +1,44 @@
+{
+  "name": "rac-playwright-migration-repair-agent",
+  "version": "1.0.0",
+  "description": "Agentic repair system for Selenium Java to Playwright TypeScript migration: Java-to-TS mapping, DOM scanning, Playwright locator upgrade, LLM patching and validation loops.",
+  "type": "module",
+  "bin": {
+    "repair-agent": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "repair": "tsx src/cli.ts repair --config repair.config.yaml",
+    "repair:one": "tsx src/cli.ts repair-one --config repair.config.yaml",
+    "scan": "tsx src/cli.ts scan --config repair.config.yaml",
+    "codegen": "tsx src/cli.ts codegen --config repair.config.yaml",
+    "validate": "tsx src/cli.ts validate --config repair.config.yaml",
+    "lint": "eslint src --ext .ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.56.0",
+    "chalk": "^5.4.1",
+    "commander": "^14.0.1",
+    "dotenv": "^17.2.3",
+    "execa": "^9.6.0",
+    "fast-glob": "^3.3.3",
+    "fs-extra": "^11.3.1",
+    "ignore": "^7.0.5",
+    "p-limit": "^7.2.0",
+    "yaml": "^2.8.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^24.7.2",
+    "eslint": "^9.37.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

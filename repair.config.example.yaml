@@ -1,0 +1,111 @@
+# Copy this file to repair.config.yaml and adjust paths.
+workspaceRoot: ..
+seleniumProject: ../selenium-java-project
+playwrightProject: ../rac_pad_ui_playwright_ts
+
+# Base URL used by scan/codegen. You can override with --url.
+baseUrl: ${BASE_URL}
+
+# The scanner will prefer these locator types in this order.
+locatorPolicy:
+  testIdAttribute: ${TEST_ID_ATTRIBUTE:data-testid}
+  preferredOrder:
+    - getByRole
+    - getByLabel
+    - getByPlaceholder
+    - getByTestId
+    - getByText
+    - getByAltText
+    - getByTitle
+    - css
+    - xpath
+  allowXPathFallback: true
+  forbidBlindNth: true
+  requireUniqueLocator: true
+  requireAssertionsForNavigation: true
+
+# Where the agent stores generated indexes, DOM evidence, codegen snippets and patch proposals.
+agentStateDir: .repair-agent
+
+# The migrated TypeScript project can keep its existing structure.
+# These globs reflect the structure you provided.
+projectGlobs:
+  seleniumPages:
+    - src/main/java/com/rentacenter/racpad/pages/**/*.java
+    - src/main/java/com/rentacenter/racpad/ui_base/**/*.java
+  seleniumTests:
+    - src/test/java/com/rentacenter/racpad/tests/**/*.java
+  seleniumResources:
+    - src/main/resources/**/*
+    - src/test/resources/**/*
+  playwrightPages:
+    - src/pages/**/*.ts
+    - src/ui_base/**/*.ts
+    - src/apis/**/*.ts
+    - src/core/**/*.ts
+  playwrightTests:
+    - tests/**/*.ts
+  playwrightResources:
+    - resources/**/*
+    - test-resources/**/*
+
+llm:
+  # Provider order. The first provider with a valid key is used.
+  providerOrder: [deepseek, openai, anthropic, azureOpenAI]
+  temperature: 0.1
+  maxTokens: 12000
+  requestTimeoutMs: 120000
+  deepseek:
+    baseUrl: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+    apiKeyEnv: DEEPSEEK_API_KEY
+    model: ${DEEPSEEK_MODEL:deepseek-chat}
+  openai:
+    baseUrl: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+    apiKeyEnv: OPENAI_API_KEY
+    model: ${OPENAI_MODEL:gpt-4.1-mini}
+  anthropic:
+    apiKeyEnv: ANTHROPIC_API_KEY
+    model: ${ANTHROPIC_MODEL:claude-sonnet-4-5}
+  azureOpenAI:
+    baseUrl: ${AZURE_OPENAI_BASE_URL:}
+    apiKeyEnv: AZURE_OPENAI_API_KEY
+    apiVersion: ${AZURE_OPENAI_API_VERSION:2024-10-21}
+    model: azure-deployment
+
+scan:
+  browser: chromium
+  headless: false
+  storageState: ${STORAGE_STATE:}
+  extraUrls: []
+  maxElementsPerPage: 700
+  waitAfterLoadMs: 1000
+  includeHidden: false
+
+validation:
+  # Commands run from playwrightProject after patch application.
+  commands:
+    - npm install
+    - npx tsc --noEmit
+    - npx playwright test --list
+  # For repair-one, the agent also appends a focused test command if --spec is supplied.
+  maxRepairIterations: 3
+  stopOnFirstPassingIteration: true
+
+repair:
+  dryRunByDefault: true
+  backupBeforePatch: true
+  neverModify:
+    - node_modules/**
+    - dist/**
+    - reports/**
+    - logs/**
+    - .git/**
+  preserveImports: true
+  preserveTestData: true
+  allowStructureEnhancement: true
+  allowedStructureEnhancements:
+    - src/core/locatorRegistry.ts
+    - src/core/baseFixture.ts
+    - src/core/selfHealingLocator.ts
+    - src/core/assertions.ts
+    - test-resources/locator-evidence/**
